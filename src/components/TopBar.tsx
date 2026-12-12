@@ -1,15 +1,13 @@
 import {
   ChevronDown,
-  CloudDownload,
   Lock,
   LockOpen,
-  Share2,
+  MoreHorizontal,
   ShieldCheck,
   WifiOff,
 } from 'lucide-react';
 import type { GeoFix, VenueSession } from '../types/tagxy';
 import type { GeoStatus } from '../hooks/useGeolocation';
-import { TagXYLogo } from './TagXYLogo';
 
 interface TopBarProps {
   activeSession: VenueSession | null;
@@ -18,10 +16,9 @@ interface TopBarProps {
   geoStatus: GeoStatus;
   isOnline: boolean;
   cachedTileCount: number;
+  floating?: boolean;
   onOpenSessions: () => void;
-  onLocateMe: () => void;
-  onOpenOfflineMap: () => void;
-  onOpenBackupShare: () => void;
+  onOpenTools: () => void;
 }
 
 export function TopBar({
@@ -31,105 +28,76 @@ export function TopBar({
   geoStatus,
   isOnline,
   cachedTileCount,
+  floating = false,
   onOpenSessions,
-  onLocateMe,
-  onOpenOfflineMap,
-  onOpenBackupShare,
+  onOpenTools,
 }: TopBarProps) {
   return (
-    <header className="relative z-30 pt-safe px-3 pb-2 bg-[#0f172a]/92 backdrop-blur-md border-b border-slate-800/90">
-      <div className="max-w-3xl mx-auto flex items-center justify-between gap-2">
-        {/* Brand + Active Venue Session Selector */}
-        <div className="flex items-center gap-2 min-w-0">
-          <TagXYLogo className="w-8 h-8 shrink-0" />
-          <button
-            id="btn-session-selector"
-            type="button"
-            onClick={onOpenSessions}
-            className="flex items-center gap-1.5 min-w-0 px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 active:bg-slate-700 border border-slate-700/80 transition-colors text-left"
-            title="Switch or manage Venue Sessions"
-          >
-            {activeSession?.lockMode === 'passphrase' ? (
-              isSessionLocked ? (
-                <Lock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-              ) : (
-                <LockOpen className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              )
+    <header
+      className={
+        floating
+          ? 'pointer-events-none fixed top-0 left-0 right-0 z-[480] pt-safe px-3 pb-2'
+          : 'relative z-30 pt-safe px-3 pb-2 bg-[#0f172a] border-b border-slate-800/80'
+      }
+    >
+      <div className="max-w-2xl mx-auto flex items-center justify-between gap-2">
+        {/* Left: Calm Session Switcher Pill */}
+        <button
+          id="btn-session-selector"
+          type="button"
+          onClick={onOpenSessions}
+          className="pointer-events-auto flex items-center gap-2 min-w-0 h-11 px-3.5 rounded-full bg-slate-900/90 hover:bg-slate-800 active:scale-[0.98] backdrop-blur-md border border-slate-700/75 shadow-lg transition-all text-left"
+          title="Switch or manage venue sessions"
+        >
+          {activeSession?.lockMode === 'passphrase' ? (
+            isSessionLocked ? (
+              <Lock className="w-4 h-4 text-amber-400 shrink-0" />
             ) : (
-              <ShieldCheck className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-            )}
-            <span className="text-sm font-semibold text-slate-100 truncate max-w-[130px] sm:max-w-[200px]">
-              {activeSession?.name ?? 'Select Venue'}
-            </span>
-            <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-          </button>
-        </div>
+              <LockOpen className="w-4 h-4 text-emerald-400 shrink-0" />
+            )
+          ) : (
+            <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0" />
+          )}
+          <span className="text-sm font-semibold text-slate-100 truncate max-w-[170px] sm:max-w-[240px]">
+            {activeSession?.name ?? 'Select Venue'}
+          </span>
+          <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
+        </button>
 
-        {/* Status + Offline Map + Backup/Share */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        {/* Right: Minimal Status Dot (only if offline) + Single Tools Menu */}
+        <div className="pointer-events-auto flex items-center gap-2 shrink-0">
           {!isOnline && (
             <span
-              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-medium"
-              title="Running completely offline"
+              className="inline-flex items-center gap-1.5 h-10 px-3 rounded-full bg-slate-900/90 backdrop-blur-md border border-amber-500/40 text-amber-300 text-xs font-semibold shadow-lg"
+              title="Working offline"
             >
               <WifiOff className="w-3.5 h-3.5" />
-              <span className="hidden xs:inline">Offline</span>
+              <span>Offline</span>
             </span>
           )}
 
-          {/* Live GPS Accuracy Pill (tap to locate & recenter) */}
           <button
-            id="btn-gps-status"
+            id="btn-venue-tools"
             type="button"
-            onClick={onLocateMe}
-            className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 active:scale-95 border border-slate-700/70 text-xs font-medium tabular-nums transition-all"
-            title={
-              geoFix
-                ? `GPS accuracy ±${geoFix.accuracyMeters}m — tap to center on my location`
-                : 'Tap to acquire current GPS location'
-            }
+            onClick={onOpenTools}
+            className="relative w-11 h-11 rounded-full bg-slate-900/90 hover:bg-slate-800 active:scale-95 backdrop-blur-md border border-slate-700/75 shadow-lg flex items-center justify-center text-slate-200 transition-all"
+            aria-label="Venue tools, offline map, and sharing"
+            title="Offline map, backup & LocQR share, map theme"
           >
-            <span
-              className={`w-2 h-2 rounded-full shrink-0 ${
-                geoFix
-                  ? geoFix.accuracyMeters <= 15
-                    ? 'bg-emerald-400'
-                    : geoFix.accuracyMeters <= 35
-                      ? 'bg-amber-400'
-                      : 'bg-rose-400'
-                  : geoStatus === 'denied'
-                    ? 'bg-rose-500'
-                    : 'bg-sky-400 animate-pulse'
-              }`}
-            />
-            <span className="text-slate-200">
-              {geoFix ? `±${geoFix.accuracyMeters}m` : geoStatus === 'denied' ? 'No GPS' : 'GPS…'}
-            </span>
-          </button>
-
-          <button
-            id="btn-offline-map"
-            type="button"
-            onClick={onOpenOfflineMap}
-            className="relative p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:bg-slate-700 border border-slate-700/80 text-slate-200 transition-colors"
-            aria-label="Download Offline Map"
-            title="Download Offline Map (800m radius)"
-          >
-            <CloudDownload className="w-4 h-4 text-sky-400" />
+            <MoreHorizontal className="w-5 h-5" />
             {cachedTileCount > 0 && (
-              <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0f172a]" />
+              <span
+                className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400"
+                title={`${cachedTileCount} offline tiles cached`}
+              />
             )}
-          </button>
-
-          <button
-            id="btn-backup-share"
-            type="button"
-            onClick={onOpenBackupShare}
-            className="p-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:bg-slate-700 border border-slate-700/80 text-slate-200 transition-colors"
-            aria-label="Backup & QR Share"
-            title="Encrypted Backup & Offline QR Share"
-          >
-            <Share2 className="w-4 h-4 text-slate-200" />
+            <span className="sr-only">
+              {geoFix
+                ? `GPS accuracy ±${geoFix.accuracyMeters}m`
+                : geoStatus === 'denied'
+                  ? 'GPS denied'
+                  : 'Searching GPS'}
+            </span>
           </button>
         </div>
       </div>

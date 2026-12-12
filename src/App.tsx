@@ -40,6 +40,7 @@ import { SessionVaultModal } from './components/SessionVaultModal';
 import { PassphrasePromptModal } from './components/PassphrasePromptModal';
 import { OfflineMapModal } from './components/OfflineMapModal';
 import { BackupShareModal } from './components/BackupShareModal';
+import { VenueToolsSheet } from './components/VenueToolsSheet';
 
 export function App() {
   const { fix: geoFix, status: geoStatus, locateNow, requestCurrentFix } =
@@ -51,7 +52,8 @@ export function App() {
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [pins, setPins] = useState<Waypoint[]>([]);
   const [activeView, setActiveView] = useState<ActiveView>('map');
-  const [recenterNonce, setRecenterNonce] = useState(0);
+  const [darkTiles, setDarkTiles] = useState(true);
+  const [recenterNonce] = useState(0);
 
   // Selected / Adjusting pin
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
@@ -61,7 +63,8 @@ export function App() {
   // Quick tag preset sheet
   const [quickTagCategory, setQuickTagCategory] = useState<PinCategory | null>(null);
 
-  // Modals
+  // Modals & sheets
+  const [toolsSheetOpen, setToolsSheetOpen] = useState(false);
   const [sessionsModalOpen, setSessionsModalOpen] = useState(false);
   const [offlineMapOpen, setOfflineMapOpen] = useState(false);
   const [backupShareOpen, setBackupShareOpen] = useState(false);
@@ -531,18 +534,14 @@ export function App() {
         geoStatus={geoStatus}
         isOnline={isOnline}
         cachedTileCount={cachedTileCount}
+        floating={activeView === 'map' && !isActiveSessionLocked}
         onOpenSessions={() => setSessionsModalOpen(true)}
-        onLocateMe={() => {
-          setActiveView('map');
-          setRecenterNonce((n) => n + 1);
-        }}
-        onOpenOfflineMap={() => setOfflineMapOpen(true)}
-        onOpenBackupShare={() => setBackupShareOpen(true)}
+        onOpenTools={() => setToolsSheetOpen(true)}
       />
 
       {/* Incoming LocQR / TagXY Deep-Link Banner */}
       {incomingShare && (
-        <div className="relative z-30 px-3 py-2.5 bg-sky-500/15 border-b border-sky-500/35">
+        <div className="relative z-[490] px-3 py-2.5 bg-sky-500/15 border-b border-sky-500/35">
           <div className="max-w-3xl mx-auto flex items-center justify-between gap-2.5">
             <div className="flex items-center gap-2 min-w-0">
               <QrCode className="w-4 h-4 text-sky-400 shrink-0" />
@@ -610,6 +609,8 @@ export function App() {
                 selectedPinId={selectedPinId}
                 adjustingPinId={adjustingPinId}
                 userFix={geoFix}
+                geoStatus={geoStatus}
+                darkTiles={darkTiles}
                 recenterNonce={recenterNonce}
                 onLocateMe={locateNow}
                 onNotify={showToast}
@@ -651,7 +652,6 @@ export function App() {
                   setRadarTargetPinId(id);
                   setSelectedPinId(id);
                 }}
-                onBackToMap={() => setActiveView('map')}
               />
             )}
           </>
@@ -661,7 +661,7 @@ export function App() {
         {toast && (
           <div
             role="status"
-            className="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-40 px-3.5 py-2 rounded-xl bg-slate-900/95 border border-slate-700 text-xs font-semibold text-slate-100 shadow-xl backdrop-blur-md max-w-[90vw] truncate"
+            className="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-[520] px-4 py-2 rounded-full bg-slate-900/95 border border-slate-700 text-xs font-semibold text-slate-100 shadow-xl backdrop-blur-md max-w-[90vw] truncate"
           >
             {toast}
           </div>
@@ -678,6 +678,19 @@ export function App() {
       />
 
       {/* Modals & Sheets */}
+      <VenueToolsSheet
+        open={toolsSheetOpen}
+        darkTiles={darkTiles}
+        cachedTileCount={cachedTileCount}
+        geoFix={geoFix}
+        geoStatus={geoStatus}
+        onClose={() => setToolsSheetOpen(false)}
+        onOpenOfflineMap={() => setOfflineMapOpen(true)}
+        onOpenBackupShare={() => setBackupShareOpen(true)}
+        onOpenSessions={() => setSessionsModalOpen(true)}
+        onToggleMapTheme={() => setDarkTiles((v) => !v)}
+      />
+
       <QuickTagSheet
         category={quickTagCategory}
         initialFix={geoFix}

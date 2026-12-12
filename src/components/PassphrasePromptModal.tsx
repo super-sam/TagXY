@@ -55,7 +55,7 @@ export function PassphrasePromptModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-[600] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4"
       role="dialog"
       aria-modal="true"
       aria-label="Vault passphrase prompt"
