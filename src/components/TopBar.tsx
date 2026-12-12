@@ -19,6 +19,7 @@ interface TopBarProps {
   isOnline: boolean;
   cachedTileCount: number;
   onOpenSessions: () => void;
+  onLocateMe: () => void;
   onOpenOfflineMap: () => void;
   onOpenBackupShare: () => void;
 }
@@ -31,6 +32,7 @@ export function TopBar({
   isOnline,
   cachedTileCount,
   onOpenSessions,
+  onLocateMe,
   onOpenOfflineMap,
   onOpenBackupShare,
 }: TopBarProps) {
@@ -75,13 +77,16 @@ export function TopBar({
             </span>
           )}
 
-          {/* Live GPS Accuracy Pill */}
-          <div
-            className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/70 text-xs font-medium tabular-nums"
+          {/* Live GPS Accuracy Pill (tap to locate & recenter) */}
+          <button
+            id="btn-gps-status"
+            type="button"
+            onClick={onLocateMe}
+            className="inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 active:scale-95 border border-slate-700/70 text-xs font-medium tabular-nums transition-all"
             title={
               geoFix
-                ? `GPS accuracy ±${geoFix.accuracyMeters}m`
-                : 'Waiting for GPS fix'
+                ? `GPS accuracy ±${geoFix.accuracyMeters}m — tap to center on my location`
+                : 'Tap to acquire current GPS location'
             }
           >
             <span
@@ -100,7 +105,7 @@ export function TopBar({
             <span className="text-slate-200">
               {geoFix ? `±${geoFix.accuracyMeters}m` : geoStatus === 'denied' ? 'No GPS' : 'GPS…'}
             </span>
-          </div>
+          </button>
 
           <button
             id="btn-offline-map"

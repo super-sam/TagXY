@@ -100,7 +100,7 @@ export function PinDetailSheet({
   return (
     <div
       id="pin-detail-sheet"
-      className="absolute bottom-3 left-3 right-3 z-20 max-w-lg mx-auto bg-[#1e293b]/96 backdrop-blur-md border border-slate-700/90 rounded-2xl shadow-2xl overflow-hidden"
+      className="absolute bottom-3 left-3 right-3 z-[460] max-w-lg mx-auto bg-[#1e293b]/96 backdrop-blur-md border border-slate-700/90 rounded-2xl shadow-2xl overflow-hidden"
     >
       <div className="p-3.5 space-y-3">
         {/* Top Row */}

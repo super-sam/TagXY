@@ -42,7 +42,8 @@ import { OfflineMapModal } from './components/OfflineMapModal';
 import { BackupShareModal } from './components/BackupShareModal';
 
 export function App() {
-  const { fix: geoFix, status: geoStatus, requestCurrentFix } = useGeolocation();
+  const { fix: geoFix, status: geoStatus, locateNow, requestCurrentFix } =
+    useGeolocation();
   const isOnline = useOnlineStatus();
 
   const [ready, setReady] = useState(false);
@@ -50,6 +51,7 @@ export function App() {
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [pins, setPins] = useState<Waypoint[]>([]);
   const [activeView, setActiveView] = useState<ActiveView>('map');
+  const [recenterNonce, setRecenterNonce] = useState(0);
 
   // Selected / Adjusting pin
   const [selectedPinId, setSelectedPinId] = useState<string | null>(null);
@@ -530,6 +532,10 @@ export function App() {
         isOnline={isOnline}
         cachedTileCount={cachedTileCount}
         onOpenSessions={() => setSessionsModalOpen(true)}
+        onLocateMe={() => {
+          setActiveView('map');
+          setRecenterNonce((n) => n + 1);
+        }}
         onOpenOfflineMap={() => setOfflineMapOpen(true)}
         onOpenBackupShare={() => setBackupShareOpen(true)}
       />
@@ -572,7 +578,7 @@ export function App() {
       )}
 
       {/* Main Content Area */}
-      <main className="relative flex-1 min-h-0 overflow-hidden">
+      <main className="relative isolate z-0 flex-1 min-h-0 overflow-hidden">
         {isActiveSessionLocked && activeSession ? (
           <div className="w-full h-full flex flex-col items-center justify-center px-6 text-center bg-[#0f172a]">
             <div className="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center mb-4">
@@ -604,6 +610,9 @@ export function App() {
                 selectedPinId={selectedPinId}
                 adjustingPinId={adjustingPinId}
                 userFix={geoFix}
+                recenterNonce={recenterNonce}
+                onLocateMe={locateNow}
+                onNotify={showToast}
                 onSelectPin={(id) => setSelectedPinId(id)}
                 onPinDragged={handlePinDragged}
                 onStopAdjusting={() => setAdjustingPinId(null)}

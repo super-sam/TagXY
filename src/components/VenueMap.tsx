@@ -3,6 +3,7 @@ import L from 'leaflet';
 import {
   Check,
   Crosshair,
+  Loader2,
   Moon,
   Move,
   Sun,
@@ -11,12 +12,16 @@ import {
 import { CATEGORY_MAP, type GeoFix, type Waypoint } from '../types/tagxy';
 import { OSM_TILE_URL_TEMPLATE } from '../lib/geo';
 import { getCategorySvgPath } from './CategoryIcon';
+import type { LocateResult } from '../hooks/useGeolocation';
 
 interface VenueMapProps {
   pins: Waypoint[];
   selectedPinId: string | null;
   adjustingPinId: string | null;
   userFix: GeoFix | null;
+  recenterNonce: number;
+  onLocateMe: () => Promise<LocateResult>;
+  onNotify: (message: string) => void;
   onSelectPin: (pinId: string) => void;
   onPinDragged: (pinId: string, lat: number, lng: number) => void;
   onStopAdjusting: () => void;
@@ -95,6 +100,9 @@ export function VenueMap({
   selectedPinId,
   adjustingPinId,
   userFix,
+  recenterNonce,
+  onLocateMe,
+  onNotify,
   onSelectPin,
   onPinDragged,
   onStopAdjusting,
@@ -109,6 +117,7 @@ export function VenueMap({
   const hasCenteredRef = useRef(false);
 
   const [darkTiles, setDarkTiles] = useState(true);
+  const [locating, setLocating] = useState(false);
   const [pendingDragCoords, setPendingDragCoords] = useState<{
     pinId: string;
     lat: number;
@@ -321,17 +330,52 @@ export function VenueMap({
     }
   }, [adjustingPinId]);
 
-  const handleRecenter = () => {
+  const handleRecenter = async () => {
     const map = mapRef.current;
     if (!map) return;
+
+    // Immediately pan to known location if we already have one
     if (userFix) {
+      hasCenteredRef.current = true;
       map.setView([userFix.lat, userFix.lng], Math.max(map.getZoom(), 17), {
         animate: true,
       });
-    } else if (pins.length > 0) {
-      map.setView([pins[0].lat, pins[0].lng], 17, { animate: true });
+    }
+
+    // Actively request a fresh GPS / network location fix (triggers permission prompt if needed)
+    setLocating(true);
+    try {
+      const result = await onLocateMe();
+      if (result.fix) {
+        hasCenteredRef.current = true;
+        map.invalidateSize();
+        map.setView(
+          [result.fix.lat, result.fix.lng],
+          Math.max(map.getZoom(), 17),
+          { animate: true }
+        );
+        onMapCenterChange?.(result.fix.lat, result.fix.lng);
+        if (!userFix) {
+          onNotify(`Location locked (±${result.fix.accuracyMeters}m)`);
+        }
+      } else if (result.error) {
+        onNotify(result.error);
+      } else {
+        onNotify('Could not determine current location.');
+      }
+    } finally {
+      setLocating(false);
     }
   };
+
+  // Trigger recenter when requested externally (e.g. tapping the GPS status pill in TopBar)
+  const lastNonceRef = useRef(recenterNonce);
+  useEffect(() => {
+    if (recenterNonce !== lastNonceRef.current) {
+      lastNonceRef.current = recenterNonce;
+      void handleRecenter();
+    }
+  });
 
   const handleConfirmDrag = () => {
     if (pendingDragCoords) {
@@ -371,7 +415,7 @@ export function VenueMap({
 
       {/* Drag to Adjust Banner */}
       {adjustingPin && (
-        <div className="absolute top-3 left-3 right-3 z-20 max-w-md mx-auto bg-slate-900/95 backdrop-blur-md border border-amber-500/50 rounded-2xl p-3 shadow-xl">
+        <div className="absolute top-3 left-3 right-16 z-[470] max-w-md mx-auto bg-slate-900/95 backdrop-blur-md border border-amber-500/50 rounded-2xl p-3 shadow-xl">
           <div className="flex items-start gap-2.5">
             <div className="p-2 rounded-xl bg-amber-500/15 text-amber-400 shrink-0">
               <Move className="w-4 h-4" />
@@ -411,8 +455,24 @@ export function VenueMap({
         </div>
       )}
 
-      {/* Map Controls (Recenter & Tile Theme) */}
-      <div className="absolute right-3 bottom-4 z-20 flex flex-col gap-2">
+      {/* Map Controls (Recenter & Tile Theme) — top-right so never obscured by PinDetailSheet */}
+      <div className="absolute right-3 top-3 z-[450] flex flex-col gap-2">
+        <button
+          id="btn-recenter-map"
+          type="button"
+          onClick={() => void handleRecenter()}
+          disabled={locating}
+          className="w-11 h-11 rounded-xl bg-slate-900/92 hover:bg-slate-800 active:scale-95 disabled:opacity-80 border border-slate-700/80 shadow-lg flex items-center justify-center text-sky-400 transition-all"
+          title="Center on my current location"
+          aria-label="Center map on current GPS location"
+        >
+          {locating ? (
+            <Loader2 className="w-5 h-5 animate-spin" />
+          ) : (
+            <Crosshair className="w-5 h-5" />
+          )}
+        </button>
+
         <button
           id="btn-toggle-map-theme"
           type="button"
@@ -422,17 +482,6 @@ export function VenueMap({
           aria-label="Toggle map tile contrast"
         >
           {darkTiles ? <Sun className="w-5 h-5 text-amber-300" /> : <Moon className="w-5 h-5 text-sky-400" />}
-        </button>
-
-        <button
-          id="btn-recenter-map"
-          type="button"
-          onClick={handleRecenter}
-          className="w-11 h-11 rounded-xl bg-slate-900/92 hover:bg-slate-800 active:scale-95 border border-slate-700/80 shadow-lg flex items-center justify-center text-sky-400 transition-all"
-          title="Center on my location"
-          aria-label="Center map on current GPS location"
-        >
-          <Crosshair className="w-5 h-5" />
         </button>
       </div>
     </div>
