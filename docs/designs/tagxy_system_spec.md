@@ -466,29 +466,44 @@ export type ActiveView = 'map' | 'pins' | 'radar';
 ## 7. Critical User Journeys (CUJs)
 
 ### CUJ 1: Cold Boot & One-Tap Encrypted Waypoint Capture
-*   **Given:** A fresh browser with empty IndexedDB and granted location access.
-*   **When:** The user opens `/TagXY/`, taps `#btn-quicktag-locker`, enters a label, attaches a camera photo, and submits `#btn-save-pin`.
-*   **Then:** App creates default `'My Venue'` (`quick`) session and non-extractable Quick Vault key in IndexedDB; photo compresses to `<= 800px` WebP/JPEG at `0.75` quality; pin and photo encrypt with fresh 12-byte IVs and persist atomically updating `pinCount` to `1`; marker renders on `#tagxy-leaflet-map`, `#pin-detail-sheet` opens with decrypted photo preview, and a status toast confirms save.
+*   **Given:** A fresh browser with empty IndexedDB and granted geolocation access.
+*   **When:** The user opens `/TagXY/`, taps `#btn-quicktag-locker`, enters a label in `#input-pin-label`, attaches a camera photo via `#input-pin-photo`, and submits `#btn-save-pin`.
+*   **Then:** App creates the default `'My Venue'` (`quick`) session and non-extractable Quick Vault key in IndexedDB (`tagxy-vault-db`); photo compresses to `<= 800px` WebP (or JPEG fallback) at `0.75` quality; pin and photo encrypt with fresh 12-byte IVs and persist atomically updating `session.pinCount` to `1`; marker renders on `#tagxy-leaflet-map`, `#pin-detail-sheet` opens with decrypted photo preview, `radarTargetPinId` updates to the new pin, and a status toast confirms `Saved "<label>" (encrypted)`.
 
-### CUJ 2: Offline Tile Precaching & Zero-Network Compass Navigation
+### CUJ 2: Indoor / No-GPS Fallback Tagging & Drag-to-Adjust Pin Precision
+*   **Given:** An active unlocked session inside an indoor venue where high-accuracy GPS times out or is unavailable (`userFix === null`), and the user has panned `#tagxy-leaflet-map` over the target area (updating `mapCenter` via `'moveend'`).
+*   **When:** The user taps `#btn-quicktag-stall`, confirms the `"Map center"` coordinate indicator (or toggles `"Use map center"` when a low-accuracy GPS fix is present), submits `#btn-save-pin`, taps `#btn-pin-drag-adjust` in `#pin-detail-sheet`, drags the amber-ringed marker to the exact spot, and taps `#btn-save-drag-adjust` (or `#btn-cancel-drag-adjust` to abort).
+*   **Then:** Initial save persists the encrypted waypoint with `manuallyAdjusted: true`, `accuracyMeters: 15`, and a dashed accuracy circle on the map. Entering adjust mode hides `#pin-detail-sheet`, raises the marker to `zIndexOffset: 1000`, and drags its accuracy circle in lockstep. Confirming `#btn-save-drag-adjust` persists the new `lat`/`lng` with `manuallyAdjusted: true` (leaving any stored photo untouched) and displays toast `Adjusted position for "<label>"`; cancelling `#btn-cancel-drag-adjust` reverts marker and circle coordinates with no IndexedDB write.
+
+### CUJ 3: Offline Tile Precaching & Zero-Network Compass Navigation
 *   **Given:** An active unlocked session with at least one saved waypoint and initial online connectivity.
 *   **When:** The user opens `#btn-venue-tools` -> `#btn-offline-map`, clicks `#btn-start-tile-download` until complete, goes offline, selects the pin, and taps `#btn-pin-find-tag`.
-*   **Then:** OSM tiles within `800m` (`z15–18`) are stored in `'tagxy-osm-tiles'` and served offline by Workbox (`CacheFirst`); `TopBar` shows the `Offline` badge; `CompassFinder` displays Haversine distance and forward bearing computed directly from `userFix`, rotates the dial and arrow smoothly using smoothed compass heading and continuous unwrapping without `0°/360°` jumps (or locks North-Up), and switches to the `Arrived` badge within `<= 10m`.
+*   **Then:** OSM tiles within `800m` (`z15–18`) are stored in `'tagxy-osm-tiles'` and served offline by Workbox (`CacheFirst`); `TopBar` shows the `'Offline'` badge; `CompassFinder` displays Haversine distance and forward bearing computed directly from `userFix`, rotates the dial and arrow smoothly using smoothed compass heading and continuous unwrapping without `0°/360°` jumps (or locks North-Up), and replaces `radar-arrow` with the `'Arrived'` badge once `distanceMeters <= 10`.
 
-### CUJ 3: Passphrase Lock, Immediate Lock & Rekeying
+### CUJ 4: Waypoint Search, Category Filtering, Inline Editing & Deletion
+*   **Given:** An active unlocked session containing `>= 4` saved waypoints across multiple categories.
+*   **When:** The user opens `#tab-view-pins`, filters by search text and category pill, taps a pin row to focus it on the map, opens `"More pin options"` in `#pin-detail-sheet` to edit the label/note (`Save`), and later re-opens the overflow menu to tap `#btn-delete-pin`.
+*   **Then:** Search input and category filter pills render because `pins.length >= 4`; rows sort ascending by Haversine distance when `userFix` exists (else descending by `createdAt`); tapping a row switches to `'map'`, selects the pin, and smoothly pans Leaflet (`0.35s`) to it; inline edit updates encrypted pin data (defaulting empty label to `CATEGORY_MAP[pin.category].label` and empty note to `undefined`) without modifying stored photos; `#btn-delete-pin` removes both `pins[pinId]` and `photos[pinId]` and recalculates `session.pinCount` in one `readwrite` transaction while clearing matching `selectedPinId` and `radarTargetPinId`.
+
+### CUJ 5: Passphrase Lock, Immediate Lock & Rekeying
 *   **Given:** An active `'quick'` session containing encrypted pins and photos.
-*   **When:** The user opens `#btn-session-selector`, clicks rekey on the session, enters a matching `>= 4`-char passphrase in `PassphrasePromptModal`, and later clicks immediate lock in `SessionVaultModal`.
-*   **Then:** All session pins and photos decrypt under the Quick Vault key and re-encrypt under a newly derived `PBKDF2-SHA256` (`250,000` iterations) key with 16-byte salt and sentinel `keyCheck`; locking evicts the key from `unlockedKeysRef`, clears in-memory `pins`, unmounts map/list/radar views, and displays `#btn-unlock-active-session` until the correct passphrase is re-entered.
+*   **When:** The user opens `#btn-session-selector`, clicks the rekey button on the session, enters a matching `>= 4`-char passphrase in `PassphrasePromptModal` (`#input-vault-passphrase` + confirm + `#btn-submit-passphrase`), and later clicks immediate lock in `SessionVaultModal`.
+*   **Then:** All session pins and photos decrypt under the Quick Vault key and re-encrypt under a newly derived `PBKDF2-SHA256` (`250,000` iterations) key with 16-byte salt and sentinel `keyCheck`; locking evicts the key from `unlockedKeysRef`, clears in-memory `pins`, unmounts map/list/radar views, disables `QuickTagBar` presets, and renders the lock gate with `#btn-unlock-active-session` until the correct passphrase is re-entered.
 
-### CUJ 4: Encrypted LocQR Sharing & `#TAGXY1:` Deep-Link Import
-*   **Given:** A sender session with `>= 1` pin and a recipient opening the unlocked link or pasting a `LOCQR1:` token offline.
-*   **When:** The sender opens `#btn-backup-share` -> `#tab-share-qr` -> `#btn-qr-mode-locqr`, enters a `>= 4`-char passphrase, generates a LocQR URL, and the recipient opens the resulting `https://super-sam.github.io/TagXY/#TAGXY1:<base64url>` link (or pastes the `LOCQR1:` string in `#tab-share-import`).
-*   **Then:** Up to 20 pins serialize without photos/notes, wrap in a LocQR v1 `AES-256-GCM` structured URL envelope, and import on the recipient device into a new `'quick'` session (`accuracyMeters: 15`, `manuallyAdjusted: false`, `hasPhoto: false`); deep-link fragments are cleared from `window.location` via `history.replaceState` on boot.
+### CUJ 6: Multi-Venue Session Management, Archiving & Empty-Vault Recovery
+*   **Given:** An unlocked vault with an existing `'My Venue'` session.
+*   **When:** The user opens `#btn-session-selector`, creates a new `'passphrase'` session (`#input-new-session-name`, `#input-new-session-passphrase`, `#btn-create-session`), switches between sessions, archives a completed venue, and deletes all sessions.
+*   **Then:** Creating a `'passphrase'` session caches its derived `CryptoKey` in `unlockedKeysRef` (starting unlocked), activates it on `'map'`, and persists `lastActiveSessionId` in `keys['vault-meta']`. Archiving moves the session under the `Archived` tab via `updateSessionMeta`. Deleting a session cascade-deletes all matching `pins` and `photos` in one `readwrite` transaction and evicts its key from `unlockedKeysRef`; deleting the last remaining session automatically creates and activates a fresh `'My Venue'` (`lockMode: 'quick'`) session so the vault is never empty.
 
-### CUJ 5: Full Encrypted `.tagxy` Backup & Restore
-*   **Given:** An unlocked session with pins and photos.
-*   **When:** The user exports via `#tab-share-backup` (`#btn-export-tagxy`) with a `>= 4`-char passphrase and later imports the `.tagxy` file via `#tab-share-import` using the same passphrase.
-*   **Then:** All pins and base64-encoded photos encrypt into a `tagxy-encrypted-v1` JSON file; restore decrypts via `PBKDF2-SHA256` (`250,000` rounds), creates a new `'quick'` session with fresh UUIDs for session and every pin, re-encrypts pins and photos into local IndexedDB, and activates the restored session.
+### CUJ 7: Encrypted LocQR & Plain Offline QR Sharing (`#TAGXY1:` Deep-Link Import)
+*   **Given:** A sender session with `>= 1` pin and a recipient device.
+*   **When:** The sender opens `#btn-backup-share` -> `#tab-share-qr` and either (a) selects `#btn-qr-mode-locqr`, enters a `>= 4`-char passphrase (`#input-locqr-passphrase`), and generates a LocQR URL (`#btn-generate-locqr`), or (b) selects `#btn-qr-mode-plain` to share a raw `TAGXY1:` QR/code; the recipient either opens the unlocked `https://super-sam.github.io/TagXY/#TAGXY1:<base64url>` link or pastes the `LOCQR1:` / `TAGXY1:` string in `#tab-share-import`.
+*   **Then:** Up to 20 pins serialize without photos or notes (`encodePinsForQr`). LocQR mode wraps `deepLinkUrl` in a LocQR v1 `AES-256-GCM` structured URL envelope; Plain mode encodes raw `TAGXY1:<JSON>`. On the recipient device, deep-link `#TAGXY1:` fragments are parsed on boot, cleared from `window.location` via `history.replaceState`, and offered via the import banner; importing creates a new `'quick'` session (`accuracyMeters: 15`, `manuallyAdjusted: false`, `hasPhoto: false`), switches to `'map'`, and activates it.
+
+### CUJ 8: Full Encrypted `.tagxy` Backup & Restore
+*   **Given:** An unlocked session with waypoints and attached photos.
+*   **When:** The user exports via `#tab-share-backup` (`#input-export-passphrase`, `#btn-export-tagxy`) with a `>= 4`-char passphrase and later restores the downloaded `<slug>.tagxy` file via `#tab-share-import` using the same passphrase.
+*   **Then:** All pins and base64-encoded photos encrypt into a `tagxy-encrypted-v1` JSON file; restore decrypts via `PBKDF2-SHA256` (`250,000` rounds), creates a new `'quick'` session with fresh UUIDs for the session and every pin, re-encrypts pins and photos into local IndexedDB, and activates the restored session.
 
 --------------------------------------------------------------------------------
 
