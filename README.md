@@ -1,7 +1,7 @@
 # TagXY Blueprint
 
 ## System Overview
-TagXY is an offline-first, zero-knowledge React 19 + TypeScript + Vite Progressive Web App (`tagxy@1.0.0`) for marking custom trail checkpoints, parked cars, nearest exits, and outdoor photo waypoints—and navigating straight back without cellular signal. All waypoints and compressed reference photos are encrypted client-side with Web Crypto (`AES-256-GCM`, with `PBKDF2-SHA256` for passphrase-locked sessions) and persisted locally in IndexedDB (`tagxy-vault-db`), while Leaflet map tiles from OpenStreetMap can be cached offline via Workbox runtime caching and the Cache Storage API (`tagxy-osm-tiles`).
+TagXY is an offline-first, zero-knowledge React 19 + TypeScript + Vite Progressive Web App (`tagxy@1.0.0`) for marking and sharing custom multi-checkpoint trail paths, parked cars, nearest exits, and outdoor photo waypoints—and navigating straight back without cellular signal. All waypoints and compressed reference photos are encrypted client-side with Web Crypto (`AES-256-GCM`, with `PBKDF2-SHA256` for passphrase-locked sessions) and persisted locally in IndexedDB (`tagxy-vault-db`), while Leaflet map tiles from OpenStreetMap can be cached offline via Workbox runtime caching and the Cache Storage API (`tagxy-osm-tiles`).
 
 ```mermaid
 flowchart TD

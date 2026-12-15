@@ -15,7 +15,7 @@ export default defineConfig({
         name: 'TagXY — Offline Trail, Parking & Exit Waypoints',
         short_name: 'TagXY',
         description:
-          '100% offline, zero-knowledge PWA to mark custom trail checkpoints, parked cars, nearest exits, and outdoor photo spots — navigate back without signal.',
+          '100% offline, zero-knowledge PWA to mark multi-checkpoint trail paths, parked cars, nearest exits, and outdoor photos — navigate back or share routes & venues via encrypted QR.',
         theme_color: '#0f172a',
         background_color: '#0f172a',
         display: 'standalone',
