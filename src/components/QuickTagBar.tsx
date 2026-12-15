@@ -11,12 +11,13 @@ interface QuickTagBarProps {
 }
 
 const COMPACT_LABELS: Record<PinCategory, string> = {
+  checkpoint: 'Checkpoint',
+  parking: 'Parking',
   entry_gate: 'Gate',
   locker: 'Locker',
   food_mart: 'Food',
-  parking: 'Parking',
-  stall: 'Stall',
   custom: 'Custom',
+  stall: 'Stall',
 };
 
 export function QuickTagBar({
@@ -46,10 +47,10 @@ export function QuickTagBar({
               disabled={disabled}
               onClick={() => onQuickTag(cat.id)}
               title={`Quick tag ${cat.label}`}
-              className="flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl bg-slate-900/70 hover:bg-slate-800 active:scale-95 transition-all disabled:opacity-35 disabled:pointer-events-none"
+              className="flex flex-col items-center justify-center gap-1 py-2 px-0.5 rounded-xl bg-slate-900/70 hover:bg-slate-800 active:scale-95 transition-all disabled:opacity-35 disabled:pointer-events-none"
             >
               <CategoryIcon category={cat.id} className={`w-[18px] h-[18px] ${cat.textClass}`} />
-              <span className="text-[10px] font-medium text-slate-300 leading-none truncate max-w-full">
+              <span className="text-[9.5px] sm:text-[10px] tracking-tight font-medium text-slate-300 leading-none truncate max-w-full">
                 {COMPACT_LABELS[cat.id]}
               </span>
             </button>

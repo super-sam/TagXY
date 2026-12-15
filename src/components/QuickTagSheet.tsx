@@ -9,7 +9,7 @@ import {
   X,
 } from 'lucide-react';
 import {
-  CATEGORY_MAP,
+  getCategoryMeta,
   type GeoFix,
   type PinCategory,
 } from '../types/tagxy';
@@ -101,7 +101,7 @@ export function QuickTagSheet({
 
   if (!category) return null;
 
-  const meta = CATEGORY_MAP[category];
+  const meta = getCategoryMeta(category);
   const effectiveLat = useFallbackCenter
     ? fallbackCenter?.lat
     : fix?.lat ?? fallbackCenter?.lat;

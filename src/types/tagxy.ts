@@ -1,10 +1,11 @@
 export type PinCategory =
+  | 'checkpoint'
+  | 'parking'
   | 'entry_gate'
   | 'locker'
   | 'food_mart'
-  | 'parking'
-  | 'stall'
-  | 'custom';
+  | 'custom'
+  | 'stall';
 
 export interface CategoryMeta {
   id: PinCategory;
@@ -19,6 +20,28 @@ export interface CategoryMeta {
 }
 
 export const CATEGORIES: CategoryMeta[] = [
+  {
+    id: 'checkpoint',
+    code: 'K',
+    label: 'Checkpoint',
+    shortLabel: 'Checkpoint',
+    placeholder: 'e.g. Ridge Fork — Trail Marker 3',
+    hex: '#f97316',
+    bgClass: 'bg-orange-500/15 hover:bg-orange-500/25 active:bg-orange-500/30',
+    textClass: 'text-orange-400',
+    badgeClass: 'bg-orange-500/15 text-orange-300 border-orange-500/30',
+  },
+  {
+    id: 'parking',
+    code: 'P',
+    label: 'Parking',
+    shortLabel: 'Parking',
+    placeholder: 'e.g. Lot B — Level 2 Pillar 14',
+    hex: '#3b82f6',
+    bgClass: 'bg-blue-500/15 hover:bg-blue-500/25 active:bg-blue-500/30',
+    textClass: 'text-blue-400',
+    badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+  },
   {
     id: 'entry_gate',
     code: 'G',
@@ -53,28 +76,6 @@ export const CATEGORIES: CategoryMeta[] = [
     badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
   },
   {
-    id: 'parking',
-    code: 'P',
-    label: 'Parking',
-    shortLabel: 'Parking',
-    placeholder: 'e.g. Lot B — Level 2 Pillar 14',
-    hex: '#3b82f6',
-    bgClass: 'bg-blue-500/15 hover:bg-blue-500/25 active:bg-blue-500/30',
-    textClass: 'text-blue-400',
-    badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
-  },
-  {
-    id: 'stall',
-    code: 'S',
-    label: 'Stall',
-    shortLabel: 'Stall',
-    placeholder: 'e.g. Hall 3 — Booth #118',
-    hex: '#f43f5e',
-    bgClass: 'bg-rose-500/15 hover:bg-rose-500/25 active:bg-rose-500/30',
-    textClass: 'text-rose-400',
-    badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-  },
-  {
     id: 'custom',
     code: 'C',
     label: 'Custom',
@@ -87,7 +88,26 @@ export const CATEGORIES: CategoryMeta[] = [
   },
 ];
 
-export const CATEGORY_MAP: Record<PinCategory, CategoryMeta> = CATEGORIES.reduce(
+export const LEGACY_CATEGORIES: CategoryMeta[] = [
+  {
+    id: 'stall',
+    code: 'S',
+    label: 'Stall',
+    shortLabel: 'Stall',
+    placeholder: 'e.g. Hall 3 — Booth #118',
+    hex: '#f43f5e',
+    bgClass: 'bg-rose-500/15 hover:bg-rose-500/25 active:bg-rose-500/30',
+    textClass: 'text-rose-400',
+    badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+  },
+];
+
+export const ALL_CATEGORIES: CategoryMeta[] = [
+  ...CATEGORIES,
+  ...LEGACY_CATEGORIES,
+];
+
+export const CATEGORY_MAP: Record<PinCategory, CategoryMeta> = ALL_CATEGORIES.reduce(
   (acc, item) => {
     acc[item.id] = item;
     return acc;
@@ -95,13 +115,17 @@ export const CATEGORY_MAP: Record<PinCategory, CategoryMeta> = CATEGORIES.reduce
   {} as Record<PinCategory, CategoryMeta>
 );
 
-export const CODE_TO_CATEGORY: Record<string, PinCategory> = CATEGORIES.reduce(
+export const CODE_TO_CATEGORY: Record<string, PinCategory> = ALL_CATEGORIES.reduce(
   (acc, item) => {
     acc[item.code] = item.id;
     return acc;
   },
   {} as Record<string, PinCategory>
 );
+
+export function getCategoryMeta(category: PinCategory): CategoryMeta {
+  return CATEGORY_MAP[category] ?? CATEGORY_MAP.custom;
+}
 
 export interface GeoFix {
   lat: number;
