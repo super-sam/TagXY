@@ -25,7 +25,12 @@ import {
   updateSessionMeta,
   type StorageStatus,
 } from './lib/db';
-import { getCachedTileCount } from './lib/tiles';
+import {
+  getActiveTileTemplate,
+  getCachedTileCount,
+  getSavedCustomTileUrl,
+  saveCustomTileUrl,
+} from './lib/tiles';
 import { decodeQrPayload, QR_PREFIX, type DecodedQrSession } from './lib/qr';
 import { useGeolocation } from './hooks/useGeolocation';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
@@ -53,6 +58,9 @@ export function App() {
   const [pins, setPins] = useState<Waypoint[]>([]);
   const [activeView, setActiveView] = useState<ActiveView>('map');
   const [darkTiles, setDarkTiles] = useState(true);
+  const [customTileUrl, setCustomTileUrl] = useState<string | null>(() =>
+    getSavedCustomTileUrl()
+  );
   const [recenterNonce] = useState(0);
 
   // Selected / Adjusting pin
@@ -611,6 +619,7 @@ export function App() {
                 userFix={geoFix}
                 geoStatus={geoStatus}
                 darkTiles={darkTiles}
+                tileUrlTemplate={getActiveTileTemplate(customTileUrl)}
                 recenterNonce={recenterNonce}
                 onLocateMe={locateNow}
                 onNotify={showToast}
@@ -727,6 +736,16 @@ export function App() {
         open={offlineMapOpen}
         center={effectiveMapTarget}
         isOnline={isOnline}
+        customTileUrl={customTileUrl}
+        onSaveCustomTileUrl={(url) => {
+          saveCustomTileUrl(url);
+          setCustomTileUrl(url);
+          showToast(
+            url
+              ? 'Custom tile provider saved'
+              : 'Switched back to OpenStreetMap'
+          );
+        }}
         onClose={() => setOfflineMapOpen(false)}
         onCacheCountChange={setCachedTileCount}
       />

@@ -104,14 +104,16 @@ export function tileCenterToLatLng(
 export const OSM_TILE_URL_TEMPLATE = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
 /**
- * Computes all OpenStreetMap XYZ tile URLs within a radius (meters) across [minZoom, maxZoom].
+ * Computes all slippy-map XYZ tile URLs within a radius (meters) across [minZoom, maxZoom]
+ * using the supplied XYZ template (must contain {z}, {x}, {y}).
  */
 export function computeTileUrlsInRadius(
   centerLat: number,
   centerLng: number,
   radiusMeters = 800,
   minZoom = 15,
-  maxZoom = 18
+  maxZoom = 18,
+  tileTemplate = OSM_TILE_URL_TEMPLATE
 ): string[] {
   const latDelta = (radiusMeters / EARTH_RADIUS_METERS) * RAD_TO_DEG;
   const cosLat = Math.max(0.05, Math.cos(centerLat * DEG_TO_RAD));
@@ -142,7 +144,12 @@ export function computeTileUrlsInRadius(
           center.lng
         );
         if (dist <= radiusMeters + halfDiag) {
-          urls.push(`https://tile.openstreetmap.org/${z}/${x}/${y}.png`);
+          urls.push(
+            tileTemplate
+              .replace('{z}', String(z))
+              .replace('{x}', String(x))
+              .replace('{y}', String(y))
+          );
         }
       }
     }

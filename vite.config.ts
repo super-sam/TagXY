@@ -52,10 +52,26 @@ export default defineConfig({
         skipWaiting: true,
         runtimeCaching: [
           {
+            // Passive viewing cache only for OSM tiles (no bulk pre-fetching; honors 7-day cache lifetime)
             urlPattern: /^https:\/\/tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png$/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'tagxy-osm-tiles',
+              expiration: {
+                maxEntries: 600,
+                maxAgeSeconds: 60 * 60 * 24 * 7,
+              },
+              cacheableResponse: {
+                statuses: [0, 200],
+              },
+            },
+          },
+          {
+            // Custom / self-hosted third-party XYZ tile providers (permits offline pre-caching)
+            urlPattern: /^https?:\/\/(?!.*(?:openstreetmap|osm)\.org).+\/\d+\/\d+\/\d+(?:@2x)?\.(?:png|jpg|jpeg|webp)(?:\?.*)?$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'tagxy-custom-tiles',
               expiration: {
                 maxEntries: 3000,
                 maxAgeSeconds: 60 * 60 * 24 * 30,

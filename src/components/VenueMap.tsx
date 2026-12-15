@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { Check, Crosshair, Loader2, Move, X } from 'lucide-react';
 import { getCategoryMeta, type GeoFix, type Waypoint } from '../types/tagxy';
-import { OSM_TILE_URL_TEMPLATE } from '../lib/geo';
+import { isOsmHostedTileUrl } from '../lib/tiles';
 import { getCategorySvgPath } from './CategoryIcon';
 import type { GeoStatus, LocateResult } from '../hooks/useGeolocation';
 
@@ -13,6 +13,7 @@ interface VenueMapProps {
   userFix: GeoFix | null;
   geoStatus: GeoStatus;
   darkTiles: boolean;
+  tileUrlTemplate: string;
   recenterNonce: number;
   onLocateMe: () => Promise<LocateResult>;
   onNotify: (message: string) => void;
@@ -96,6 +97,7 @@ export function VenueMap({
   userFix,
   geoStatus,
   darkTiles,
+  tileUrlTemplate,
   recenterNonce,
   onLocateMe,
   onNotify,
@@ -106,6 +108,7 @@ export function VenueMap({
 }: VenueMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
   const markersRef = useRef<Map<string, L.Marker>>(new Map());
   const circlesRef = useRef<Map<string, L.Circle>>(new Map());
   const userMarkerRef = useRef<L.Marker | null>(null);
@@ -132,13 +135,6 @@ export function VenueMap({
       attributionControl: true,
     });
 
-    L.tileLayer(OSM_TILE_URL_TEMPLATE, {
-      maxZoom: 19,
-      maxNativeZoom: 18,
-      crossOrigin: true,
-      attribution: '&copy; OSM',
-    }).addTo(map);
-
     map.on('moveend', () => {
       const c = map.getCenter();
       onMapCenterChange?.(c.lat, c.lng);
@@ -155,12 +151,31 @@ export function VenueMap({
       resizeObserver.disconnect();
       map.remove();
       mapRef.current = null;
+      tileLayerRef.current = null;
       markersRef.current.clear();
       circlesRef.current.clear();
       userMarkerRef.current = null;
       userAccuracyRef.current = null;
     };
   }, [onMapCenterChange]);
+
+  // Mount or swap Leaflet tile layer whenever tileUrlTemplate changes
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    tileLayerRef.current?.remove();
+    const attribution = isOsmHostedTileUrl(tileUrlTemplate)
+      ? '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+      : 'Custom Tile Source';
+
+    tileLayerRef.current = L.tileLayer(tileUrlTemplate, {
+      maxZoom: 19,
+      maxNativeZoom: 18,
+      crossOrigin: true,
+      attribution,
+    }).addTo(map);
+  }, [tileUrlTemplate]);
 
   // Center on first GPS fix or first pin
   useEffect(() => {

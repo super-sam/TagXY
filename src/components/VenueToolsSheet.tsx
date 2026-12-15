@@ -86,12 +86,12 @@ export function VenueToolsSheet({
               </div>
               <div>
                 <p className="text-sm font-semibold text-slate-100">
-                  Download Offline Map
+                  Offline Map &amp; Cache
                 </p>
                 <p className="text-xs text-slate-400">
                   {cachedTileCount > 0
-                    ? `${cachedTileCount} tiles cached for offline use`
-                    : 'Pre-cache 800m around venue (z15–18)'}
+                    ? `${cachedTileCount} viewed tiles cached · Custom tiles option`
+                    : 'Auto-caches viewed tiles · Custom tile provider'}
                 </p>
               </div>
             </div>
