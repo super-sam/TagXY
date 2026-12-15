@@ -4,13 +4,13 @@
 Bootstraps the TagXY React 19 Progressive Web App, registers its service worker, and hosts the root `App` state coordinator that wires encrypted IndexedDB venue sessions, browser geolocation/online hooks, `#TAGXY1:` deep-link imports, and the Map, Pins, and Radar views together.
 
 ## Interface
-- `[App.tsx:App]` Named and default (`export default App`) root React component accepting no props; orchestrates vault initialization, session/key lifecycle, `ActiveView` switching (`'map' | 'pins' | 'radar'`), dark-tile map toggle (`[App.tsx:darkTiles]`), `#TAGXY1:` hash import banner (`[App.tsx:incomingShare]`), locked-session gate (`#btn-unlock-active-session`), transient status toast (`[App.tsx:toast]`), and all modals/sheets.
+- `[App.tsx:App]` Named and default (`export default App`) root React component accepting no props; orchestrates vault initialization, session/key lifecycle, `ActiveView` switching (`'map' | 'pins' | 'radar'`), dark-tile map toggle (`[App.tsx:darkTiles]`), optional custom XYZ tile provider state (`[App.tsx:customTileUrl]` initialized via `getSavedCustomTileUrl()` and resolved via `getActiveTileTemplate()`), `#TAGXY1:` hash import banner (`[App.tsx:incomingShare]`), locked-session gate (`#btn-unlock-active-session`), transient status toast (`[App.tsx:toast]`), and all modals/sheets.
 - `[main.tsx:createRoot]` Application entry point (no exports) invoking `[main.tsx:registerSW]` (`virtual:pwa-register`) and mounting `<StrictMode><App /></StrictMode>` into `#root`.
 - `[vite-env.d.ts:vite/client]` Ambient triple-slash type references for `vite/client` and `[vite-env.d.ts:vite-plugin-pwa/client]`.
 - Subdirectories:
   - [`./components/README.md`](./components/README.md) — Map, compass finder, waypoint list, quick-tag sheets, session vault, offline tile, and backup/QR modals.
   - [`./hooks/README.md`](./hooks/README.md) — Device compass (`useCompass`), geolocation (`useGeolocation`), and online status (`useOnlineStatus`) hooks.
-  - [`./lib/README.md`](./lib/README.md) — Web Crypto AES-GCM/PBKDF2 primitives, encrypted IndexedDB vault, geospatial/tile math, LocQR, photo compression, QR serialization, and OSM tile precaching.
+  - [`./lib/README.md`](./lib/README.md) — Web Crypto AES-GCM/PBKDF2 primitives, encrypted IndexedDB vault, geospatial/tile math, LocQR, photo compression, QR serialization, and OSM-compliant passive / custom tile caching.
   - [`./types/README.md`](./types/README.md) — Shared domain types, wire/backup schemas, and static category metadata.
 
 ## Invariants
@@ -32,7 +32,7 @@ Bootstraps the TagXY React 19 Progressive Web App, registers its service worker,
 
 ## Side Effects
 - `[main.tsx:registerSW]` Registers the PWA service worker with `immediate: true` on module load; `[main.tsx:createRoot]` imports `./index.css` and mounts React into `#root`.
-- `[App.tsx:App]` Subscribes to device geolocation (`useGeolocation`) and online/offline events (`useOnlineStatus`).
+- `[App.tsx:App]` Subscribes to device geolocation (`useGeolocation`) and online/offline events (`useOnlineStatus`), reads `getSavedCustomTileUrl()` from `localStorage` on initial render, and persists updates via `saveCustomTileUrl()` from `OfflineMapModal`.
 - `[App.tsx:init]` Requests persistent storage (`requestPersistentStorage`), reads cached tile count (`getCachedTileCount`), initializes/reads the quick-vault key (`getOrCreateQuickVaultKey`), queries sessions and last active session ID, optionally creates `'My Venue'`, and parses `window.location.hash` for `QR_PREFIX`—stripping valid hashes via `window.history.replaceState`.
 - `[App.tsx:loadSessionPins]` Reads and decrypts all waypoints for `[App.tsx:activeIdForLoad]` from IndexedDB whenever active session ID or key changes.
 - `[App.tsx:handleSelectSession]`, `[App.tsx:handleCreateSession]`, `[App.tsx:handleToggleArchive]`, `[App.tsx:handleDeleteSession]`, `[App.tsx:handleLockSessionNow]`, `[App.tsx:handlePassphraseSubmit]`, `[App.tsx:handleSaveNewPin]`, `[App.tsx:handlePinDragged]`, `[App.tsx:handleUpdatePin]`, `[App.tsx:handleDeletePin]`, `[App.tsx:handleImportExportPayload]`, `[App.tsx:handleImportQrSession]` Mutate IndexedDB vault stores (`sessions`, `pins`, `photos`, `keys`), update in-memory `unlockedKeysRef`, and schedule `3200 ms` toast timers via `[App.tsx:showToast]`.
