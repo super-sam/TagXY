@@ -12,10 +12,10 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
       manifest: {
-        name: 'TagXY — Offline Venue Waypoints',
+        name: 'TagXY — Offline Trail, Parking & Exit Waypoints',
         short_name: 'TagXY',
         description:
-          'Completely offline-first, zero-knowledge PWA for saving and locating custom waypoints inside exhibitions, malls, and outdoor venues.',
+          '100% offline, zero-knowledge PWA to mark multi-checkpoint trail paths, parked cars, nearest exits, and outdoor photos — navigate back or share routes & venues via encrypted QR.',
         theme_color: '#0f172a',
         background_color: '#0f172a',
         display: 'standalone',
@@ -47,6 +47,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         navigateFallback: '/TagXY/index.html',
+        navigateFallbackDenylist: [/\/og-image\.jpg(?:\?|$)/],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,

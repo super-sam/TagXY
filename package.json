@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Offline-first, zero-knowledge PWA for saving and locating custom waypoints inside large venues.",
+  "description": "Offline-first, zero-knowledge PWA to mark and share custom multi-checkpoint trail paths, parked cars, nearest exits, and outdoor photo waypoints.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
