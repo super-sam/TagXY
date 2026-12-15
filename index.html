@@ -35,7 +35,7 @@
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="TagXY offline waypoint app showing a 3-checkpoint custom pine-forest trail path (CP 1 to CP 3), an outdoor exhibition parking lot B14 paired with nearest exit Gate 4, and offline shareable paths and venues."
+      content="TagXY offline waypoint app showing a 3-checkpoint custom forest trail track (CP 1 to CP 3), a shareable Event &amp; Trail QR code (LocQR), and a live offline compass radar pointing to Car Lot B14 and Exit Gate 4."
     />
 
     <!-- Twitter / X Card -->
@@ -51,16 +51,35 @@
     <meta name="twitter:image" content="https://super-sam.github.io/TagXY/og-image.jpg" />
     <meta
       name="twitter:image:alt"
-      content="TagXY offline waypoint app showing a 3-checkpoint custom pine-forest trail path (CP 1 to CP 3), an outdoor exhibition parking lot B14 paired with nearest exit Gate 4, and offline shareable paths and venues."
+      content="TagXY offline waypoint app showing a 3-checkpoint custom forest trail track (CP 1 to CP 3), a shareable Event &amp; Trail QR code (LocQR), and a live offline compass radar pointing to Car Lot B14 and Exit Gate 4."
     />
 
     <link rel="icon" type="image/svg+xml" href="/TagXY/favicon.svg" />
     <link rel="apple-touch-icon" href="/TagXY/apple-touch-icon.png" />
     <title>TagXY — Mark &amp; Share Custom Trails, Parked Cars &amp; Exits Offline</title>
+
+    <!-- Google Tag Manager / Analytics (async, non-blocking offline; zero waypoint/photo telemetry) -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+    </script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T52SNSS2"></script>
     <script type="module" crossorigin src="/TagXY/assets/index-ClPveMV4.js"></script>
     <link rel="stylesheet" crossorigin href="/TagXY/assets/index-C7v_h_OL.css">
   <link rel="manifest" href="/TagXY/manifest.webmanifest"></head>
   <body class="bg-[#0f172a] text-slate-50 antialiased selection:bg-sky-500/30 selection:text-sky-100 overflow-hidden">
+    <noscript>
+      <iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-T52SNSS2"
+        height="0"
+        width="0"
+        style="display: none; visibility: hidden"
+      ></iframe>
+    </noscript>
     <div id="root"></div>
   </body>
 </html>
