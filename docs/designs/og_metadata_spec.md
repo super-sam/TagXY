@@ -15,7 +15,8 @@ Align TagXY's social share previews (`og:*`, `twitter:*`), HTML `<title>` / `<me
 
 ## 2. Social Preview Asset (`public/og-image.jpg`)
 * **Dimensions:** `1200 × 630` px (`1.91:1` Open Graph / X `summary_large_image` standard).
-* **Format & Size:** Progressive 8-bit RGB JPEG (`quality=90`), `153.8 KB` (well under WhatsApp's `300 KB` preview cap and LinkedIn/X `5 MB` caps).
+* **Format & Size:** Progressive 8-bit RGB JPEG (`quality=90`), `152.1 KB` (well under WhatsApp's `300 KB` preview cap and LinkedIn/X `5 MB` caps).
+* **Visual Composition:** Showcases a 3-checkpoint outdoor forest trail track (`CP 1 Entry → CP 2 Fork · Photo → CP 3 Ridge`), a Shareable Event & Trail QR card (`LOCQR1`, scan to see all checkpoints on the map), and a Live Offline Compass dial (`145 m · 221° SW`, `Car Lot B14 · Exit Gate 4`).
 * **Workbox Handling:** `vite.config.ts` `globPatterns` (`**/*.{js,css,html,svg,png,ico,woff2}`) intentionally excludes `.jpg` so offline PWA precaching stays lean, while `navigateFallbackDenylist: [/\/og-image\.jpg(?:\?|$)/]` prevents the active service worker from hijacking direct top-level browser navigations to `/TagXY/og-image.jpg`.
 
 ![TagXY 1200x630 Open Graph Preview Image](../../public/og-image.jpg)
