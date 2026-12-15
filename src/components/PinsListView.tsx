@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { Camera, Compass, MapPin, Search } from 'lucide-react';
 import {
   CATEGORIES,
-  CATEGORY_MAP,
+  LEGACY_CATEGORIES,
+  getCategoryMeta,
   type GeoFix,
   type PinCategory,
   type Waypoint,
@@ -33,6 +34,13 @@ export function PinsListView({
 
   const showFilters = pins.length >= 4;
 
+  const filterCategories = useMemo(() => {
+    const presentLegacy = LEGACY_CATEGORIES.filter((cat) =>
+      pins.some((p) => p.category === cat.id)
+    );
+    return [...CATEGORIES, ...presentLegacy];
+  }, [pins]);
+
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return pins
@@ -41,7 +49,7 @@ export function PinsListView({
         q
           ? p.label.toLowerCase().includes(q) ||
             (p.note?.toLowerCase().includes(q) ?? false) ||
-            CATEGORY_MAP[p.category].label.toLowerCase().includes(q)
+            getCategoryMeta(p.category).label.toLowerCase().includes(q)
           : true
       )
       .sort((a, b) => {
@@ -83,7 +91,7 @@ export function PinsListView({
               >
                 All
               </button>
-              {CATEGORIES.map((cat) => (
+              {filterCategories.map((cat) => (
                 <button
                   key={cat.id}
                   type="button"
@@ -118,7 +126,7 @@ export function PinsListView({
         ) : (
           <div className="divide-y divide-slate-800/80">
             {filtered.map((pin) => {
-              const meta = CATEGORY_MAP[pin.category];
+              const meta = getCategoryMeta(pin.category);
               const dist = userFix
                 ? haversineDistanceMeters(userFix.lat, userFix.lng, pin.lat, pin.lng)
                 : null;

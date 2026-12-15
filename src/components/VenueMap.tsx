@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import { Check, Crosshair, Loader2, Move, X } from 'lucide-react';
-import { CATEGORY_MAP, type GeoFix, type Waypoint } from '../types/tagxy';
+import { getCategoryMeta, type GeoFix, type Waypoint } from '../types/tagxy';
 import { OSM_TILE_URL_TEMPLATE } from '../lib/geo';
 import { getCategorySvgPath } from './CategoryIcon';
 import type { GeoStatus, LocateResult } from '../hooks/useGeolocation';
@@ -25,7 +25,7 @@ interface VenueMapProps {
 const DEFAULT_CENTER: [number, number] = [28.6139, 77.209];
 
 function buildPinIcon(pin: Waypoint, isSelected: boolean, isAdjusting: boolean): L.DivIcon {
-  const meta = CATEGORY_MAP[pin.category];
+  const meta = getCategoryMeta(pin.category);
   const svgInner = getCategorySvgPath(pin.category);
   const ring = isAdjusting
     ? 'box-shadow: 0 0 0 4px #f59e0b, 0 8px 20px rgba(0,0,0,0.55); transform: scale(1.14);'
@@ -242,7 +242,7 @@ export function VenueMap({
     for (const pin of pins) {
       const isSelected = pin.id === selectedPinId;
       const isAdjusting = pin.id === adjustingPinId;
-      const meta = CATEGORY_MAP[pin.category];
+      const meta = getCategoryMeta(pin.category);
       const latLng: [number, number] = [pin.lat, pin.lng];
 
       let circle = circlesRef.current.get(pin.id);

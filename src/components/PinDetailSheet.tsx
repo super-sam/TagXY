@@ -8,7 +8,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { CATEGORY_MAP, type GeoFix, type Waypoint } from '../types/tagxy';
+import { getCategoryMeta, type GeoFix, type Waypoint } from '../types/tagxy';
 import {
   bearingToCardinal,
   formatDistance,
@@ -83,7 +83,7 @@ export function PinDetailSheet({
 
   if (!pin || isAdjusting) return null;
 
-  const meta = CATEGORY_MAP[pin.category];
+  const meta = getCategoryMeta(pin.category);
   const distance = userFix
     ? haversineDistanceMeters(userFix.lat, userFix.lng, pin.lat, pin.lng)
     : null;

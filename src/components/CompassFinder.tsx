@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Compass, Navigation } from 'lucide-react';
-import { CATEGORY_MAP, type GeoFix, type Waypoint } from '../types/tagxy';
+import { getCategoryMeta, type GeoFix, type Waypoint } from '../types/tagxy';
 import {
   bearingToCardinal,
   formatDistance,
@@ -119,7 +119,7 @@ export function CompassFinder({
 
   const cardinal = bearingDeg !== null ? bearingToCardinal(bearingDeg) : '—';
   const arrived = distanceMeters !== null && distanceMeters <= 10;
-  const catMeta = CATEGORY_MAP[targetPin.category];
+  const catMeta = getCategoryMeta(targetPin.category);
 
   return (
     <div
@@ -132,7 +132,7 @@ export function CompassFinder({
           <div className="w-full flex items-center justify-center gap-1.5 overflow-x-auto pb-1">
             {pins.map((pin) => {
               const active = pin.id === targetPin.id;
-              const meta = CATEGORY_MAP[pin.category];
+              const meta = getCategoryMeta(pin.category);
               return (
                 <button
                   key={pin.id}
