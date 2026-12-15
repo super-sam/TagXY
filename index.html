@@ -57,8 +57,27 @@
     <link rel="icon" type="image/svg+xml" href="/TagXY/favicon.svg" />
     <link rel="apple-touch-icon" href="/TagXY/apple-touch-icon.png" />
     <title>TagXY — Mark &amp; Share Custom Trails, Parked Cars &amp; Exits Offline</title>
+
+    <!-- Google Tag Manager / Analytics (async, non-blocking offline; zero waypoint/photo telemetry) -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('js', new Date());
+    </script>
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T52SNSS2"></script>
   </head>
   <body class="bg-[#0f172a] text-slate-50 antialiased selection:bg-sky-500/30 selection:text-sky-100 overflow-hidden">
+    <noscript>
+      <iframe
+        src="https://www.googletagmanager.com/ns.html?id=GTM-T52SNSS2"
+        height="0"
+        width="0"
+        style="display: none; visibility: hidden"
+      ></iframe>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
